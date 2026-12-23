@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "devices": [
+    {
+      "name": "标准屏",
+      "screen": {
+        "width": 1080,
+        "height": 2339,
+        "simulate": true,
+        "top": 96,
+        "bottom": 48
+      }
+    },
+    {
+      "name": "超长屏",
+      "screen": {
+        "width": 1080,
+        "height": 2520,
+        "simulate": true,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "平板",
+      "screen": {
+        "width": 1753,
+        "height": 2339,
+        "simulate": true,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "宽屏",
+      "screen": {
+        "width": 3366,
+        "height": 2339,
+        "simulate": true,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "16∶9 短屏",
+      "screen": {
+        "width": 1080,
+        "height": 1920,
+        "simulate": true,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "弹窗边界",
+      "screen": {
+        "width": 1080,
+        "height": 2100,
+        "simulate": true,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "正方形",
+      "screen": {
+        "width": 1800,
+        "height": 1800,
+        "simulate": true,
+        "top": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "折叠屏 · 外屏",
+      "screen": {
+        "width": 960,
+        "height": 2520,
+        "simulate": true,
+        "top": 96,
+        "bottom": 48,
+        "cutouts": [
+          {
+            "x": 444,
+            "y": 2430,
+            "width": 72,
+            "height": 72
+          }
+        ]
+      }
+    },
+    {
+      "name": "折叠屏 · 内屏",
+      "screen": {
+        "width": 1800,
+        "height": 2160,
+        "simulate": true,
+        "top": 72,
+        "bottom": 48,
+        "cutouts": [
+          {
+            "x": 24,
+            "y": 2090,
+            "width": 64,
+            "height": 64
+          }
+        ]
+      }
+    },
+    {
+      "name": "居中刘海",
+      "screen": {
+        "width": 1170,
+        "height": 2532,
+        "simulate": true,
+        "top": 141,
+        "bottom": 102,
+        "cutouts": [
+          {
+            "x": 300,
+            "y": 2400,
+            "width": 570,
+            "height": 132
+          }
+        ]
+      }
+    },
+    {
+      "name": "双挖孔",
+      "screen": {
+        "width": 1080,
+        "height": 2400,
+        "simulate": true,
+        "top": 108,
+        "bottom": 64,
+        "cutouts": [
+          {
+            "x": 48,
+            "y": 2316,
+            "width": 60,
+            "height": 60
+          },
+          {
+            "x": 123,
+            "y": 2316,
+            "width": 60,
+            "height": 60
+          }
+        ]
+      }
+    },
+    {
+      "name": "顶部药丸",
+      "screen": {
+        "width": 1179,
+        "height": 2556,
+        "simulate": true,
+        "top": 177,
+        "bottom": 102,
+        "cutouts": [
+          {
+            "x": 405,
+            "y": 2420,
+            "width": 369,
+            "height": 108
+          }
+        ]
+      }
+    },
+    {
+      "name": "微信胶囊示例",
+      "screen": {
+        "width": 1080,
+        "height": 2339,
+        "simulate": true,
+        "top": 96,
+        "bottom": 48,
+        "capsule": {
+          "x": 798,
+          "y": 2131,
+          "width": 255,
+          "height": 96
+        }
+      }
+    },
+    {
+      "name": "桌面窗口",
+      "screen": {
+        "width": 1280,
+        "height": 720,
+        "simulate": true,
+        "top": 0,
+        "bottom": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+START 2022.3.62t12
+DOMAIN RELOAD ON
+BASE frame=15 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:0.00, width:1080.00, height:2339.00) deviceSafe=(x:0.00, y:0.00, width:1080.00, height:2339.00) preview=off
+00 MATCH frame=20 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:7.00, y:48.00, width:1060.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1060.00, height:2195.00) rt=(1080, 2339)
+01 MATCH frame=25 screen=(1753, 2339) camera=(1753, 2339) device=(1753, 2339) safe=(x:7.00, y:48.00, width:1733.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1733.00, height:2195.00) rt=(1753, 2339)
+02 MATCH frame=30 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:7.00, y:48.00, width:1060.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1060.00, height:2195.00) rt=(1080, 2339)
+03 MATCH frame=34 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:102.00, width:1080.00, height:2096.00) deviceSafe=(x:0.00, y:102.00, width:1080.00, height:2096.00) rt=(1080, 2339)
+INVALID rejected, active preview retained
+04 MATCH frame=39 screen=(3366, 2339) camera=(3366, 2339) device=(3366, 2339) safe=(x:7.00, y:48.00, width:3346.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:3346.00, height:2195.00) rt=(3366, 2339)
+05 MATCH frame=44 screen=(1080, 2520) camera=(1080, 2520) device=(1080, 2520) safe=(x:7.00, y:48.00, width:1060.00, height:2376.00) deviceSafe=(x:7.00, y:48.00, width:1060.00, height:2376.00) rt=(1080, 2520)
+06 MATCH frame=49 screen=(750, 1334) camera=(750, 1334) device=(750, 1334) safe=(x:7.00, y:48.00, width:730.00, height:1190.00) deviceSafe=(x:7.00, y:48.00, width:730.00, height:1190.00) rt=(750, 1334)
+07 MATCH frame=54 screen=(1170, 2532) camera=(1170, 2532) device=(1170, 2532) safe=(x:7.00, y:48.00, width:1150.00, height:2388.00) deviceSafe=(x:7.00, y:48.00, width:1150.00, height:2388.00) rt=(1170, 2532)
+08 MATCH frame=59 screen=(1024, 1024) camera=(1024, 1024) device=(1024, 1024) safe=(x:0.00, y:0.00, width:1024.00, height:1024.00) deviceSafe=(x:0.00, y:0.00, width:1024.00, height:1024.00) rt=(1024, 1024)
+09 MATCH frame=64 screen=(1920, 1080) camera=(1920, 1080) device=(1920, 1080) safe=(x:7.00, y:48.00, width:1900.00, height:936.00) deviceSafe=(x:7.00, y:48.00, width:1900.00, height:936.00) rt=(1920, 1080)
+10 RESTORE frame=67 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:0.00, width:1080.00, height:2339.00) deviceSafe=(x:0.00, y:0.00, width:1080.00, height:2339.00) preview=off
+11 MATCH frame=72 screen=(750, 1334) camera=(750, 1334) device=(750, 1334) safe=(x:7.00, y:48.00, width:730.00, height:1190.00) deviceSafe=(x:7.00, y:48.00, width:730.00, height:1190.00) rt=(750, 1334)
+12 RESTORE frame=75 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:0.00, width:1080.00, height:2339.00) deviceSafe=(x:0.00, y:0.00, width:1080.00, height:2339.00) preview=off
+13 MATCH frame=80 screen=(1753, 2339) camera=(1753, 2339) device=(1753, 2339) safe=(x:7.00, y:48.00, width:1733.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1733.00, height:2195.00) rt=(1753, 2339)
+EXIT restored (1080, 2339)
+DOMAIN RELOAD OFF
+BASE frame=15 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:0.00, width:1080.00, height:2339.00) deviceSafe=(x:0.00, y:0.00, width:1080.00, height:2339.00) preview=off
+00 MATCH frame=20 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:7.00, y:48.00, width:1060.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1060.00, height:2195.00) rt=(1080, 2339)
+01 MATCH frame=25 screen=(1753, 2339) camera=(1753, 2339) device=(1753, 2339) safe=(x:7.00, y:48.00, width:1733.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1733.00, height:2195.00) rt=(1753, 2339)
+02 MATCH frame=30 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:7.00, y:48.00, width:1060.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1060.00, height:2195.00) rt=(1080, 2339)
+03 MATCH frame=34 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:102.00, width:1080.00, height:2096.00) deviceSafe=(x:0.00, y:102.00, width:1080.00, height:2096.00) rt=(1080, 2339)
+INVALID rejected, active preview retained
+04 MATCH frame=39 screen=(3366, 2339) camera=(3366, 2339) device=(3366, 2339) safe=(x:7.00, y:48.00, width:3346.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:3346.00, height:2195.00) rt=(3366, 2339)
+05 MATCH frame=44 screen=(1080, 2520) camera=(1080, 2520) device=(1080, 2520) safe=(x:7.00, y:48.00, width:1060.00, height:2376.00) deviceSafe=(x:7.00, y:48.00, width:1060.00, height:2376.00) rt=(1080, 2520)
+06 MATCH frame=49 screen=(750, 1334) camera=(750, 1334) device=(750, 1334) safe=(x:7.00, y:48.00, width:730.00, height:1190.00) deviceSafe=(x:7.00, y:48.00, width:730.00, height:1190.00) rt=(750, 1334)
+07 MATCH frame=54 screen=(1170, 2532) camera=(1170, 2532) device=(1170, 2532) safe=(x:7.00, y:48.00, width:1150.00, height:2388.00) deviceSafe=(x:7.00, y:48.00, width:1150.00, height:2388.00) rt=(1170, 2532)
+08 MATCH frame=59 screen=(1024, 1024) camera=(1024, 1024) device=(1024, 1024) safe=(x:0.00, y:0.00, width:1024.00, height:1024.00) deviceSafe=(x:0.00, y:0.00, width:1024.00, height:1024.00) rt=(1024, 1024)
+09 MATCH frame=64 screen=(1920, 1080) camera=(1920, 1080) device=(1920, 1080) safe=(x:7.00, y:48.00, width:1900.00, height:936.00) deviceSafe=(x:7.00, y:48.00, width:1900.00, height:936.00) rt=(1920, 1080)
+10 RESTORE frame=67 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:0.00, width:1080.00, height:2339.00) deviceSafe=(x:0.00, y:0.00, width:1080.00, height:2339.00) preview=off
+11 MATCH frame=72 screen=(750, 1334) camera=(750, 1334) device=(750, 1334) safe=(x:7.00, y:48.00, width:730.00, height:1190.00) deviceSafe=(x:7.00, y:48.00, width:730.00, height:1190.00) rt=(750, 1334)
+12 RESTORE frame=75 screen=(1080, 2339) camera=(1080, 2339) device=(1080, 2339) safe=(x:0.00, y:0.00, width:1080.00, height:2339.00) deviceSafe=(x:0.00, y:0.00, width:1080.00, height:2339.00) preview=off
+13 MATCH frame=80 screen=(1753, 2339) camera=(1753, 2339) device=(1753, 2339) safe=(x:7.00, y:48.00, width:1733.00, height:2195.00) deviceSafe=(x:7.00, y:48.00, width:1733.00, height:2195.00) rt=(1753, 2339)
+EXIT restored (1080, 2339)
+PASS

@@ -1,0 +1,11 @@
+{
+  "name": "Dartou.DeviceSimulator.Capture",
+  "rootNamespace": "Dartou.DeviceSimulator",
+  "autoReferenced": false,
+  "defineConstraints": [
+    "!UNITY_EDITOR",
+    "DEVELOPMENT_BUILD",
+    "UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN || WEIXINMINIGAME",
+    "ENABLE_LEGACY_INPUT_MANAGER"
+  ]
+}

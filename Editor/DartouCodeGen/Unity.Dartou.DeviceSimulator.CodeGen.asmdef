@@ -1,0 +1,15 @@
+{
+  "name": "Unity.Dartou.DeviceSimulator.CodeGen",
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false,
+  "overrideReferences": true,
+  "precompiledReferences": ["Mono.Cecil.dll", "Mono.Cecil.Rocks.dll"],
+  "versionDefines": [
+    {
+      "name": "com.unity.nuget.mono-cecil",
+      "expression": "1.10.0",
+      "define": "DARTOU_SIM_CECIL"
+    }
+  ],
+  "defineConstraints": ["DARTOU_SIM_CECIL"]
+}

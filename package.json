@@ -1,0 +1,10 @@
+{
+  "name": "com.dartou.device-simulator",
+  "displayName": "Dartou Device Simulator",
+  "version": "0.2.0",
+  "unity": "2021.3",
+  "description": "Preview device profiles, orientations, aspect ratios, safe areas and cutouts in the Unity and Tuanjie Game View.",
+  "dependencies": {
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}

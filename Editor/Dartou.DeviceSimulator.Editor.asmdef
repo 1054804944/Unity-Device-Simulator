@@ -1,0 +1,6 @@
+{
+  "name": "Dartou.DeviceSimulator.Editor",
+  "rootNamespace": "Dartou.DeviceSimulator",
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
