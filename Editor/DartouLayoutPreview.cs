@@ -13,7 +13,6 @@ namespace Dartou.DeviceSimulator
         static readonly Type ScreenType = Type.GetType("ScreenAdapt" + AssemblyName);
         static readonly FieldInfo Margin = ScreenType?.GetField("__DartouPreviewMargin", Fields);
         static readonly FieldInfo RealMargin = ScreenType?.GetField("__DartouPreviewRealMargin", Fields);
-        static readonly FieldInfo Regions = ScreenType?.GetField("__DartouPreviewRegions", Fields);
         static readonly FieldInfo Dirty = ScreenType?.GetField("__DartouPreviewDirty", Fields);
         static readonly FieldInfo Bridge = ScreenType?.GetField("_screenAdaptEventPlatform", Fields);
         static readonly Type Weixin = Type.GetType("DartouFramework.PlatformWeixin" + AssemblyName);
@@ -28,7 +27,7 @@ namespace Dartou.DeviceSimulator
         // Other build targets can still declare PlatformWeixin, without its WeChat implementation.
         internal static bool Detected => ScreenType != null && GetMargin != null;
         internal static bool Available => Detected && Margin != null && RealMargin != null && GetReal != null &&
-            Regions != null && Dirty != null && Bridge != null;
+            Dirty != null && Bridge != null;
         internal static bool Enabled { get; set; } = true;
         internal static bool CorrectIOS { get; set; } = true;
         internal static Rect? LayoutArea { get; private set; }
@@ -65,15 +64,11 @@ namespace Dartou.DeviceSimulator
                 }
                 expected = WeixinLayout.Insets(value);
 
-                // The capsule affects opt-in layout only. It is not a hardware cutout.
-                int count = profile.cutouts.Length + (profile.HasCapsule ? 1 : 0);
-                Rect[] regions = count == 0 ? null : new Rect[count];
-                for (int i = 0; i < profile.cutouts.Length; ++i) regions[i] = profile.cutouts[i];
-                if (profile.HasCapsule) regions[count - 1] = profile.capsule;
+                // The capsule is a Game View guide. SafeAreaSimulation handles
+                // hardware cutouts separately from the platform margins.
                 current = profile;
                 RealMargin.SetValue(null, raw);
                 Margin.SetValue(null, value);
-                Regions.SetValue(null, regions);
                 Dirty.SetValue(null, true);
                 EditorApplication.QueuePlayerLoopUpdate();
             }
@@ -92,9 +87,7 @@ namespace Dartou.DeviceSimulator
             if (current == null) return;
             Margin.SetValue(null, null);
             RealMargin.SetValue(null, null);
-            Regions.SetValue(null, null);
             current = null;
-            // A same-size preview may have moved only a single button.
             Dirty.SetValue(null, EditorApplication.isPlaying && EditorApplication.isPlayingOrWillChangePlaymode);
             EditorApplication.QueuePlayerLoopUpdate();
         }

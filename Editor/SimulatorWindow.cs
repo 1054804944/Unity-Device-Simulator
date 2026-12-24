@@ -150,7 +150,7 @@ namespace Dartou.DeviceSimulator
             {
                 var layout = new Toggle("联动 Dartou 游戏布局（微信）") {
                     name = "dartou-layout", value = !Settings.disableDartouLayout,
-                    tooltip = "Play 模式下将四边安全区和局部遮挡传给游戏布局。关闭后恢复平台原始边距。"
+                    tooltip = "Play 模式下向微信布局传递安全区边距。胶囊仅作标记，插件不会自动移动控件避让胶囊或挖孔。关闭后恢复平台原始边距。"
                 };
                 layout.SetEnabled(DartouLayoutPreview.Available);
                 var correct = new Toggle("微信 iOS 布局修正") {
