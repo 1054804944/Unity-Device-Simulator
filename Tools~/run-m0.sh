@@ -13,6 +13,10 @@ if [[ "$version" =~ ^[0-9]+\.[0-9]+\. ]]; then
 fi
 cp -R "$package/Tools~/Probe/." "$project/Assets/"
 touch "$project/ProbeOnly.txt"
+# Exercise the real clipboard payload without touching the user's clipboard.
+if command -v node >/dev/null && node -e "require('node:test')" >/dev/null 2>&1; then
+    node "$package/Tools~/CaptureTests/wechat.test.cjs" --write-fixture "$project/Capture.json"
+fi
 # Optional read-only fixture set for the M1 importer, outside the Unity asset database.
 if [[ -n "${2:-}" ]]; then
     mkdir "$project/DeviceFiles"

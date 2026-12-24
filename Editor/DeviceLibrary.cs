@@ -20,14 +20,26 @@ namespace Dartou.DeviceSimulator
         {
             if (string.IsNullOrWhiteSpace(json) || json.Length > 1024 * 1024)
                 throw new InvalidDataException("设备文件为空或超过 1 MB。");
+            json = json.Trim().TrimStart('\uFEFF');
             DevicePreset[] presets;
             if (unityFormat)
                 presets = UnityDevices.Parse(json);
             else
             {
-                var file = JsonUtility.FromJson<DeviceFile>(json);
-                if (file == null || file.version != 1) throw new InvalidDataException("只支持版本 1 的设备 JSON。");
-                presets = file.devices;
+                try
+                {
+                    var file = JsonUtility.FromJson<DeviceFile>(json);
+                    if (file == null || file.version == 0)
+                        presets = new[] { WeChatCaptureImport.Parse(json) };
+                    else if (file.version == 1)
+                        presets = file.devices;
+                    else
+                        throw new InvalidDataException("只支持版本 1 的设备库 JSON。");
+                }
+                catch (ArgumentException)
+                {
+                    throw new InvalidDataException("JSON 格式无效，请复制完整的设备数据。");
+                }
             }
             if (presets == null || presets.Length < 1 || presets.Length > 256)
                 throw new InvalidDataException("每个文件应包含 1 到 256 个设备。");

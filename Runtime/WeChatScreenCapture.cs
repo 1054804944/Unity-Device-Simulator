@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
@@ -113,52 +112,14 @@ namespace Dartou.DeviceSimulator
             internal Bounds(Rect r) { x = r.x; y = r.y; width = r.width; height = r.height; }
         }
 
-        [Serializable]
-        public struct Insets
-        {
-            public float left, top, right, bottom;
-            internal Insets(object value)
-            {
-                var type = value.GetType();
-                left = (float)type.GetField("left").GetValue(value);
-                top = (float)type.GetField("top").GetValue(value);
-                right = (float)type.GetField("right").GetValue(value);
-                bottom = (float)type.GetField("bottom").GetValue(value);
-            }
-        }
-
+        // These dimensions are used only to map hardware cutouts into device pixels.
         public int width, height;
         public float dpi;
-        public string orientation;
-        public Bounds safeArea;
         public Bounds[] cutouts;
-        public bool hasLayout;
-        public Insets realAdaptMargin, adaptMargin;
 
-        internal static string Read()
-        {
-            var sample = new ScreenSample {
-                width = Screen.width, height = Screen.height, dpi = Screen.dpi,
-                orientation = Screen.orientation.ToString(), safeArea = new Bounds(Screen.safeArea),
-                cutouts = Array.ConvertAll(Screen.cutouts ?? Array.Empty<Rect>(), r => new Bounds(r))
-            };
-            sample.ReadLayout();
-            return JsonUtility.ToJson(sample);
-        }
-
-        // Optional project values. Missing/stripped members must not look like measured zeroes.
-        void ReadLayout()
-        {
-            const BindingFlags flags = BindingFlags.Public | BindingFlags.Static;
-            try
-            {
-                var type = Type.GetType("ScreenAdapt, DartouFramework.Runtime");
-                if (type == null) return;
-                realAdaptMargin = new Insets(type.GetProperty("RealAdaptMargin", flags).GetValue(null));
-                adaptMargin = new Insets(type.GetProperty("AdaptMargin", flags).GetValue(null));
-                hasLayout = true;
-            }
-            catch (Exception) { hasLayout = false; }
-        }
+        internal static string Read() => JsonUtility.ToJson(new ScreenSample {
+            width = Screen.width, height = Screen.height, dpi = Screen.dpi,
+            cutouts = Array.ConvertAll(Screen.cutouts ?? Array.Empty<Rect>(), r => new Bounds(r))
+        });
     }
 }

@@ -85,6 +85,10 @@
     flex-grow: 0;
     flex-basis: 68px;
 }
+.simulator #import-clipboard {
+    flex-grow: 0;
+    flex-basis: 94px;
+}
 .simulator #favorites-only {
     flex-grow: 0;
     flex-basis: 85px;

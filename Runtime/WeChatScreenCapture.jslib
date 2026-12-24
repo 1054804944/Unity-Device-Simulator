@@ -1,5 +1,4 @@
-// Called once per deliberate gesture. Keep the wx objects out of the result;
-// even a legacy getSystemInfoSync response may contain unrelated settings.
+// One DeviceFile v1 per gesture. Never copy a complete host API response.
 mergeInto(LibraryManager.library, {
     DartouCaptureScreenInfo: function (input) {
         if (typeof wx === 'undefined') return;
@@ -10,71 +9,84 @@ mergeInto(LibraryManager.library, {
             try { return typeof wx[name] === 'function' ? wx[name]() : null; }
             catch (e) { return null; }
         }
-        function number(n) {
-            return typeof n === 'number' && isFinite(n) ? n : null;
+        function valid(n) { return typeof n === 'number' && isFinite(n); }
+        function text(value) {
+            return typeof value === 'string' ? value.replace(/[\r\n\t]/g, ' ').trim() : '';
         }
-        function rect(r) {
-            return r ? { left: number(r.left), top: number(r.top), right: number(r.right),
-                bottom: number(r.bottom), width: number(r.width), height: number(r.height) } : null;
-        }
-        function decimal(n) { return Math.round(n * 100) / 100; }
 
         try {
-            var unity = JSON.parse(UTF8ToString(input));
-            if (!unity.hasLayout) unity.realAdaptMargin = unity.adaptMargin = null;
-            var device = read('getDeviceInfo');
-            var app = read('getAppBaseInfo');
+            var sample = JSON.parse(UTF8ToString(input));
+            var info = read('getDeviceInfo');
             var view = read('getWindowInfo');
-            var legacy = (!device || !app || !view || !view.safeArea) ? read('getSystemInfoSync') : null;
-            device = device || legacy || {};
-            app = app || legacy || {};
-            var fallback = !view || (!view.safeArea && legacy && legacy.safeArea);
-            if (fallback) view = legacy || {};
-            var win = typeof window === 'undefined' ? {} : window;
-            var surface = typeof GameGlobal !== 'undefined' && GameGlobal.canvas ||
-                (typeof canvas !== 'undefined' && canvas) || win.canvas || {};
-            var safe = rect(view.safeArea);
-            var snapshot = {
-                captureVersion: 1,
-                source: 'wechat-minigame',
-                capturedAt: new Date().toISOString(),
-                device: { brand: device.brand || null, model: device.model || null,
-                    platform: device.platform || null, system: device.system || null },
-                wechat: { version: app.version || null, SDKVersion: app.SDKVersion || null,
-                    windowSource: fallback ? (legacy ? 'getSystemInfoSync' : null) : 'getWindowInfo',
-                    screenWidth: number(view.screenWidth), screenHeight: number(view.screenHeight),
-                    screenTop: number(view.screenTop), statusBarHeight: number(view.statusBarHeight),
-                    windowWidth: number(view.windowWidth), windowHeight: number(view.windowHeight),
-                    pixelRatio: number(view.pixelRatio), safeArea: safe,
-                    menuButton: rect(read('getMenuButtonBoundingClientRect')) },
-                runtime: { devicePixelRatio: number(win.devicePixelRatio),
-                    innerWidth: number(win.innerWidth), innerHeight: number(win.innerHeight),
-                    canvasWidth: number(surface.width), canvasHeight: number(surface.height) },
-                unity: unity
+            var legacy = (!info || !view || !view.safeArea) ? read('getSystemInfoSync') : null;
+            info = info || legacy || {};
+            if (!view || (!view.safeArea && legacy && legacy.safeArea)) view = legacy || {};
+            var ratio = view.pixelRatio;
+            var w = view.screenWidth, h = view.screenHeight;
+            if (!valid(w) || !valid(h) || !valid(ratio) || ratio < 1 || ratio > 8) {
+                toast('未取得有效的屏幕尺寸或倍率');
+                return;
+            }
+            var width = Math.round(w * ratio), height = Math.round(h * ratio);
+            if (width < 64 || height < 64 || width > 4096 || height > 4096) {
+                toast('设备库支持每边 64 至 4096 像素');
+                return;
+            }
+
+            // WeChat reports edges from the top left. Round the edges independently
+            // so a fractional pixel ratio never pushes a rectangle off screen.
+            function fromWeChat(r) {
+                if (!r || !valid(r.left) || !valid(r.top) || !valid(r.right) || !valid(r.bottom) ||
+                    r.left < 0 || r.top < 0 || r.right > w || r.bottom > h) return null;
+                var left = Math.round(r.left * ratio), right = Math.round(r.right * ratio);
+                var top = Math.round(r.top * ratio), bottom = Math.round(r.bottom * ratio);
+                if (right <= left || bottom <= top) return null;
+                return { x: left, y: height - bottom, width: right - left, height: bottom - top };
+            }
+            var safe = fromWeChat(view.safeArea);
+            var menu = fromWeChat(read('getMenuButtonBoundingClientRect'));
+            var brand = text(info.brand), model = text(info.model), platform = text(info.platform).toLowerCase();
+            var name = model || brand || (width + ' × ' + height);
+            if (brand && model && model.toLowerCase().indexOf(brand.toLowerCase()) !== 0)
+                name = brand + ' ' + model;
+            if (platform === 'devtools') name = '开发者工具 · ' + name;
+            name = name.slice(0, 80);
+            var screen = {
+                width: width, height: height, simulate: !!safe,
+                left: safe ? safe.x : 0, bottom: safe ? safe.y : 0,
+                right: safe ? width - safe.x - safe.width : 0,
+                top: safe ? height - safe.y - safe.height : 0,
+                dpi: valid(sample.dpi) && sample.dpi > 0 && sample.dpi <= 2000 ? sample.dpi : 0,
+                iosScale: platform === 'ios' ? ratio : 0, cutouts: []
             };
-            var wxBottom = safe && safe.bottom !== null && number(view.screenHeight) !== null
-                ? decimal(view.screenHeight - safe.bottom) + ' 逻辑点' : '未取得';
-            var summary = (device.platform === 'devtools' ? '开发者工具 · ' : '') +
-                (device.model || '未知设备') + '  ' + unity.width + ' × ' + unity.height + ' px' +
-                '\n微信底部 ' + wxBottom + '，Unity 安全区底部 ' + decimal(unity.safeArea.y) + ' px' +
-                (unity.hasLayout ? '\n游戏原始 / 布局底边距 ' + decimal(unity.realAdaptMargin.bottom) +
-                    ' / ' + decimal(unity.adaptMargin.bottom) + ' px' : '\n未取得游戏布局边距') +
-                '\n复制机型、系统版本与屏幕数据到剪贴板？';
-            var json = JSON.stringify(snapshot);
+            if (menu) screen.capsule = menu;
+            // Screen.cutouts already has a bottom-left origin, in player pixels.
+            if (sample.width > 0 && sample.height > 0 && Array.isArray(sample.cutouts)) {
+                var sx = width / sample.width, sy = height / sample.height;
+                sample.cutouts.slice(0, 16).forEach(function (r) {
+                    var x = Math.round(r.x * sx), y = Math.round(r.y * sy);
+                    var x1 = Math.round((r.x + r.width) * sx), y1 = Math.round((r.y + r.height) * sy);
+                    if (x >= 0 && y >= 0 && x1 <= width && y1 <= height && x1 > x && y1 > y)
+                        screen.cutouts.push({ x: x, y: y, width: x1 - x, height: y1 - y });
+                });
+            }
+            var device = { brand: brand, model: model, platform: platform, system: text(info.system), pixelRatio: ratio };
+            var json = JSON.stringify({ version: 1, devices: [{ name: name, device: device, screen: screen }] });
+            var summary = name + '\n' + width + ' × ' + height + ' px  ·  ' + ratio + '×' +
+                (safe ? '\n安全区边距（px） 上 ' + screen.top + '  下 ' + screen.bottom +
+                    '  左 ' + screen.left + '  右 ' + screen.right : '\n未取得安全区，导入后默认关闭模拟安全区') +
+                '\n复制后可在模拟器的设备库中从剪贴板导入。';
             wx.showModal({
-                title: '屏幕数据采集',
-                content: summary,
-                confirmText: '复制',
-                cancelText: '取消',
+                title: '采集设备参数', content: summary, confirmText: '复制', cancelText: '取消',
                 success: function (res) {
                     if (!res.confirm) return;
                     function failed() { toast('复制失败，请检查剪贴板权限后重试'); }
                     try {
-                        wx.setClipboardData({ data: json, success: function () { toast('已复制屏幕数据'); }, fail: failed });
+                        wx.setClipboardData({ data: json, success: function () { toast('已复制设备 JSON'); }, fail: failed });
                     } catch (e) { failed(); }
                 },
                 fail: function () { toast('采集窗口打开失败，请重试'); }
             });
-        } catch (e) { toast('屏幕数据采集失败，请重试'); }
+        } catch (e) { toast('设备数据采集失败，请重试'); }
     }
 });

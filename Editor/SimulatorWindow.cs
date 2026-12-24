@@ -79,7 +79,8 @@ namespace Dartou.DeviceSimulator
             var title = Row(body);
             title.Add(Text("设备库", "heading"));
             title.Add(count = Text("", "hint"));
-            title.Add(new VisualElement { style = { flexGrow = 1 } });
+            ActionButton(title, "从剪贴板导入", () => ImportJson(EditorGUIUtility.systemCopyBuffer, false),
+                "import-clipboard").tooltip = "导入复制的微信设备参数或设备库 JSON，保存到本项目的自定义设备。";
             favoritesOnly = new Toggle("只看收藏") { name = "favorites-only" };
             favoritesOnly.RegisterValueChangedCallback(_ => Filter());
             title.Add(favoritesOnly);
@@ -208,7 +209,7 @@ namespace Dartou.DeviceSimulator
             update = ActionButton(save, "更新", UpdateCustom, "update-custom");
             delete = ActionButton(save, "删除", DeleteCustom, "delete-custom");
             var files = Row(storage);
-            ActionButton(files, "导入", Import);
+            ActionButton(files, "导入文件", Import);
             ActionButton(files, "导出当前", () => Export(false));
             ActionButton(files, "导出自定义库", () => Export(true));
         }
@@ -322,6 +323,9 @@ namespace Dartou.DeviceSimulator
             picker.SetEnabled(matches.Count > 0);
             previous.SetEnabled(matches.Count > 0);
             next.SetEnabled(matches.Count > 0);
+            var info = Selected.device;
+            source.tooltip = info != null && info.pixelRatio > 0
+                ? $"{info.brand} {info.model}  ·  {info.system}  ·  {info.pixelRatio:0.###}×" : "";
             favorite.text = Settings.favorites.Contains(Selected.Id) ? "已收藏" : "收藏";
             update.SetEnabled(Selected.source == DeviceLibrary.Custom);
             delete.SetEnabled(Selected.source == DeviceLibrary.Custom);
@@ -461,7 +465,7 @@ namespace Dartou.DeviceSimulator
 
         DevicePreset Snapshot()
         {
-            var entry = new DevicePreset { name = customName.value, screen = draft.Copy() };
+            var entry = new DevicePreset { name = customName.value, device = Selected.device, screen = draft.Copy() };
             if (!edited && Selected.Alternate != null)
                 entry.Alternate = (landscape == Selected.screen.Landscape ? Selected.Alternate : Selected.screen).Copy();
             entry.Validate();
@@ -513,11 +517,17 @@ namespace Dartou.DeviceSimulator
                 new[] { "设备 JSON 或 Unity 设备", "json,device" });
             if (file.Length == 0) return;
             if (new FileInfo(file).Length > 1024 * 1024) throw new InvalidDataException("文件超过 1 MB。");
-            var devices = DeviceFile.Parse(File.ReadAllText(file),
-                Path.GetExtension(file).Equals(".device", StringComparison.OrdinalIgnoreCase));
+            ImportJson(File.ReadAllText(file), Path.GetExtension(file).Equals(".device", StringComparison.OrdinalIgnoreCase));
+        }
+
+        void ImportJson(string json, bool unityFormat)
+        {
+            if (string.IsNullOrWhiteSpace(json)) throw new InvalidDataException("没有设备数据，请先复制 JSON 或选择文件。");
+            var devices = DeviceFile.Parse(json, unityFormat);
             foreach (var p in devices) library.Add(p);
             SelectCustom(devices[0]);
-            message = $"已导入 {devices.Length} 个设备。重名项自动添加序号。";
+            message = devices.Length == 1 ? $"已导入「{devices[0].name}」。" : $"已导入 {devices.Length} 个设备。";
+            if (PreviewController.Error != null) message += " 预览失败。 " + PreviewController.Error;
         }
 
         void Export(bool all)

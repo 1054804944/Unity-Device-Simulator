@@ -111,6 +111,66 @@ internal static class M1Probe
         Log("JSON roundtrip, .device, duplicate name and four invalid inputs OK");
     }
 
+    static IEnumerator ImportCapture()
+    {
+        // Deliberately supply conflicting runtime ratios and layout values from the old format.
+        const string legacy = @"{""captureVersion"":1,""source"":""wechat-minigame"",
+            ""device"":{""brand"":""Apple"",""model"":""iPhone X"",""platform"":""ios"",""system"":""iOS""},
+            ""wechat"":{""screenWidth"":375,""screenHeight"":812,""pixelRatio"":3,
+                ""safeArea"":{""left"":0,""top"":44,""right"":375,""bottom"":778},
+                ""menuButton"":{""left"":281,""top"":48,""right"":368,""bottom"":80}},
+            ""runtime"":{""devicePixelRatio"":2.3},""unity"":{""width"":863,""height"":1868,""dpi"":458,
+                ""cutouts"":[{""x"":100,""y"":1800,""width"":20,""height"":40}],""adaptMargin"":{""bottom"":38}}}";
+        string json = File.Exists("Capture.json") ? File.ReadAllText("Capture.json") : legacy;
+        var import = typeof(Window).GetMethod("ImportJson", Instance);
+        void Import(string data) => import.Invoke(window, new object[] { data, false });
+        var file = Internal("DeviceFile");
+        string RoundTrip(string data)
+        {
+            var presets = file.GetMethod("Parse", Static).Invoke(null, new object[] { data, false });
+            return (string)file.GetMethod("Encode", Static).Invoke(null, new[] { presets });
+        }
+        Require(Root.Q<Button>("import-clipboard").worldBound.width > 0, "clipboard button");
+        Require(RoundTrip(legacy) == RoundTrip(json), "old capture should match new clipboard JSON");
+        Require(RoundTrip(RoundTrip(json)) == RoundTrip(json), "capture JSON roundtrip");
+        Root.Q<TextField>("search").value = "does-not-match";
+        Import("  " + json + "\n");
+        yield return .45;
+        Check(1125, 2436, new Rect(0,102,1125,2202), new Rect(130,2347,26,52));
+        Require(Picker.value == "自定义/Apple iPhone X" && Overlay.Q("menu-button") != null && Reader.dpi == 458,
+            "capture identity, menu and dpi");
+        var selected = typeof(Window).GetProperty("Selected", Instance);
+        object Field(object obj, string key) => obj.GetType().GetField(key).GetValue(obj);
+        var screen = Field(selected.GetValue(window), "screen");
+        var capsule = Field(screen, "capsule");
+        Require((float)Field(screen, "iosScale") == 3 && (float)Field(capsule,"y") == 2196, "scale or capsule origin");
+        Import(legacy);
+        yield return .35;
+        Require(Picker.value == "自定义/Apple iPhone X (2)", "capture duplicate");
+        int count = Picker.choices.Count;
+        foreach (var invalid in new[] { "", "{", "[]", legacy.Replace("778", "900"),
+            "{\"version\":1,\"devices\":[{\"name\":\"one\",\"screen\":{\"width\":100,\"height\":200}},{}]}" })
+        {
+            try { Import(invalid); throw new Exception("invalid capture accepted"); }
+            catch (TargetInvocationException e) when (e.InnerException is InvalidDataException) { }
+            Require(Picker.choices.Count == count && Picker.value == "自定义/Apple iPhone X (2)", "partial import");
+        }
+        window.Close();
+        yield return .25;
+        Window.Open();
+        window = EditorWindow.GetWindow<Window>();
+        yield return .35;
+        Require(!Read<bool>("Active") && Picker.value == "自定义/Apple iPhone X (2)", "capture persistence");
+        Select("自定义/Apple iPhone X");
+        yield return .45;
+        Check(1125, 2436, new Rect(0,102,1125,2202), new Rect(130,2347,26,52));
+        var identity = Field(selected.GetValue(window), "device");
+        Require((float)Field(identity, "pixelRatio") == 3 && (string)Field(identity, "model") == "iPhone X",
+            "capture metadata persistence");
+        Log("PASS capture import, old JSON, geometry, invalid inputs, duplicate and reopen. JS fixture=" +
+            File.Exists("Capture.json"));
+    }
+
     internal static IEnumerator Run()
     {
         Window.Open();
@@ -211,6 +271,8 @@ internal static class M1Probe
         Click("restore");
         yield return .4;
         Require(!Read<bool>("Active") && Overlay == null, "late slider after restore");
+        var capture = ImportCapture();
+        while (capture.MoveNext()) yield return capture.Current;
         window.Close();
         yield return .25;
         Require(!UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty, "scene modified");

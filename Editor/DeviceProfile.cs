@@ -116,9 +116,19 @@ namespace Dartou.DeviceSimulator
     }
 
     [Serializable]
+    internal sealed class DeviceIdentity
+    {
+#pragma warning disable CS0649 // Populated by JsonUtility.
+        public string brand, model, platform, system;
+#pragma warning restore CS0649
+        public float pixelRatio;
+    }
+
+    [Serializable]
     internal sealed class DevicePreset
     {
         public string name;
+        public DeviceIdentity device;
         public DeviceProfile screen;
         // Unity serializes absent inline classes as zero-filled objects. An empty
         // array distinguishes a missing orientation from a malformed screen.
