@@ -1,7 +1,16 @@
 // One DeviceFile v1 per gesture. Never copy a complete host API response.
 mergeInto(LibraryManager.library, {
+    // Fail closed when the API is unavailable or the host reports an unknown environment.
+    DartouIsWeChatDevelop: function () {
+        try {
+            if (typeof wx === 'undefined' || typeof wx.getAccountInfoSync !== 'function') return 0;
+            var account = wx.getAccountInfoSync();
+            return account && account.miniProgram && account.miniProgram.envVersion === 'develop' ? 1 : 0;
+        } catch (e) { return 0; }
+    },
+    DartouCaptureScreenInfo__deps: ['DartouIsWeChatDevelop'],
     DartouCaptureScreenInfo: function (input) {
-        if (typeof wx === 'undefined') return;
+        if (_DartouIsWeChatDevelop() !== 1) return;
         function toast(text) {
             if (wx.showToast) wx.showToast({ title: text, icon: 'none', duration: 2500 });
         }
@@ -79,7 +88,7 @@ mergeInto(LibraryManager.library, {
             wx.showModal({
                 title: '采集设备参数', content: summary, confirmText: '复制', cancelText: '取消',
                 success: function (res) {
-                    if (!res.confirm) return;
+                    if (!res.confirm || _DartouIsWeChatDevelop() !== 1) return;
                     function failed() { toast('复制失败，请检查剪贴板权限后重试'); }
                     try {
                         wx.setClipboardData({ data: json, success: function () { toast('已复制设备 JSON'); }, fail: failed });

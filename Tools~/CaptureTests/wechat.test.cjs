@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const script = fs.readFileSync(require.resolve('../../Runtime/WeChatScreenCapture.jslib'), 'utf8');
+const env = envVersion => ({ miniProgram: { envVersion, appId: 'NOT_FOR_EXPORT' } });
 
 const unity = {
     width: 863, height: 1868, dpi: 458,
@@ -19,8 +20,9 @@ const info = {
 };
 const menu = { left: 281, top: 48, right: 368, bottom: 80, width: 87, height: 32 };
 function run(overrides = {}, sample = unity) {
-    const state = { clipboard: [], legacy: 0 };
+    const state = { clipboard: [], legacy: 0, reads: 0 };
     const wx = {
+        getAccountInfoSync: () => env('develop'),
         getWindowInfo: () => info, getDeviceInfo: () => info, getAppBaseInfo: () => info,
         getSystemInfoSync() { ++state.legacy; return info; },
         getMenuButtonBoundingClientRect: () => menu,
@@ -30,11 +32,15 @@ function run(overrides = {}, sample = unity) {
         ...overrides
     };
     const lib = {};
-    vm.runInNewContext(script, {
-        LibraryManager: { library: lib }, mergeInto: Object.assign, wx,
+    const context = {
+        LibraryManager: { library: lib }, mergeInto: Object.assign, wx: overrides === null ? undefined : wx,
         window: { devicePixelRatio: 2.3, innerWidth: 375, innerHeight: 812 },
-        GameGlobal: { canvas: { width: 863, height: 1868 } }, UTF8ToString: () => JSON.stringify(sample)
-    });
+        GameGlobal: { canvas: { width: 863, height: 1868 } },
+        UTF8ToString: () => { ++state.reads; return JSON.stringify(sample); }
+    };
+    vm.runInNewContext(script, context);
+    for (const dep of lib.DartouCaptureScreenInfo__deps) context['_' + dep] = lib[dep];
+    state.enabled = lib.DartouIsWeChatDevelop();
     lib.DartouCaptureScreenInfo(1);
     assert.equal(state.clipboard.length, 0);
     state.confirm = () => state.modal.success({ confirm: true });
@@ -47,6 +53,39 @@ if (process.argv[2] === '--write-fixture') {
     fs.writeFileSync(process.argv[3], s.clipboard[0]);
     process.exit(0);
 }
+
+test('only the exact WeChat develop environment enables capture', () => {
+    assert.equal(run().enabled, 1);
+    for (const blocked of [null, { getAccountInfoSync: undefined },
+        { getAccountInfoSync() { throw Error('not ready'); } },
+        { getAccountInfoSync: () => null }, { getAccountInfoSync: () => ({ envVersion: 'develop' }) },
+        ...['trial', 'release', 'debug', 'Develop', 'develop ', '', null, undefined]
+            .map(version => ({ getAccountInfoSync: () => env(version) }))]) {
+        let queries = 0;
+        function denied() { ++queries; throw Error('blocked host was queried'); }
+        const state = run(blocked && { ...blocked, getDeviceInfo: denied, getWindowInfo: denied,
+            getMenuButtonBoundingClientRect: denied, getSystemInfoSync: denied });
+        assert.equal(state.enabled, 0);
+        assert.equal(queries, 0);
+        assert.equal(state.reads, 0);
+        assert.equal(state.modal, undefined);
+        assert.equal(state.toast, undefined);
+        assert.equal(state.clipboard.length, 0);
+    }
+});
+
+test('capture and confirmation recheck the host environment', () => {
+    let calls = 0;
+    const changed = run({ getAccountInfoSync: () => env(++calls === 1 ? 'develop' : 'release') });
+    assert.equal(changed.enabled, 1);
+    assert.equal(changed.reads, 0);
+    assert.equal(changed.modal, undefined);
+    let version = 'develop';
+    const state = run({ getAccountInfoSync: () => env(version) });
+    version = 'trial';
+    state.confirm();
+    assert.equal(state.clipboard.length, 0);
+});
 
 test('native DeviceFile, uncorrected iPhone X safe area and left-bottom rectangles', () => {
     const state = run();

@@ -6,9 +6,12 @@ using UnityEngine;
 
 namespace Dartou.DeviceSimulator
 {
-    // The assembly is restricted to WeChat development players. No scene or SDK dependency.
+    // WeChat selects the environment after the player has been built.
     internal sealed class WeChatScreenCapture : MonoBehaviour
     {
+        [DllImport("__Internal")]
+        static extern int DartouIsWeChatDevelop();
+
         [DllImport("__Internal")]
         static extern void DartouCaptureScreenInfo(string json);
 
@@ -17,7 +20,7 @@ namespace Dartou.DeviceSimulator
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (!Debug.isDebugBuild) return;
+            if (DartouIsWeChatDevelop() != 1) return;
             var host = new GameObject("WeChat Screen Capture") { hideFlags = HideFlags.HideAndDontSave };
             DontDestroyOnLoad(host);
             host.AddComponent<WeChatScreenCapture>();
@@ -46,6 +49,7 @@ namespace Dartou.DeviceSimulator
             if (!gesture.Hold(a.fingerId, a.position, b.fingerId, b.position,
                     Time.realtimeSinceStartup, Mathf.Min(Screen.width, Screen.height))) return;
 
+            if (DartouIsWeChatDevelop() != 1) return;
             try { DartouCaptureScreenInfo(ScreenSample.Read()); }
             catch (Exception ex) { Debug.LogWarning("未能采集屏幕信息。 " + ex.GetBaseException().Message); }
         }

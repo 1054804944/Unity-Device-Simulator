@@ -6,7 +6,8 @@ PluginImporter:
   iconMap: {}
   executionOrder: {}
   defineConstraints:
-  - DEVELOPMENT_BUILD
+  - UNITY_WEIXINMINIGAME || MINIGAME_SUBPLATFORM_WEIXIN || WEIXINMINIGAME
+  - ENABLE_LEGACY_INPUT_MANAGER
   isPreloaded: 0
   isOverridable: 0
   isExplicitlyReferenced: 0
