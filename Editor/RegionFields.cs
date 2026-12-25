@@ -16,7 +16,7 @@ namespace Dartou.DeviceSimulator
         internal RegionFields(VisualElement root, Action changed)
         {
             this.changed = changed;
-            var hint = new Label("左下角为原点。绿色标安全区，红色标遮挡，蓝色标胶囊。" +
+            var hint = new Label("左下角为原点。绿色标安全区，红色标遮挡，微信胶囊按实际尺寸显示。" +
                 (DartouLayoutPreview.Available ? "橙色标微信修正后的布局边界。" : ""));
             hint.AddToClassList("hint");
             root.Add(hint);
@@ -59,7 +59,7 @@ namespace Dartou.DeviceSimulator
                     () => device.cutouts = device.cutouts.Where((_, i) => i != index).ToArray());
             }
             if (device.HasCapsule)
-                Region(DartouLayoutPreview.Available ? "微信胶囊 · 联动时参与避让" : "微信胶囊 · 仅作标记",
+                Region("微信胶囊 · 仅作标记",
                     device.capsule, r => device.capsule = r, () => device.capsule = default);
         }
 

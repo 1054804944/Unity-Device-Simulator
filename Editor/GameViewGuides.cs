@@ -35,7 +35,7 @@ namespace Dartou.DeviceSimulator
                     Add("cutout", rect, device, new Color(1, .34f, .26f), .42f);
             }
             if (device.HasCapsule)
-                Add("menu-button", device.capsule, device, new Color(.22f, .66f, 1), .32f);
+                WeChatCapsule.Attach(Mark("menu-button", device.capsule, device));
 
             Refresh();
             view.rootVisualElement.Add(clip);
@@ -48,7 +48,7 @@ namespace Dartou.DeviceSimulator
             return element;
         }
 
-        void Add(string name, Rect r, DeviceProfile p, Color color, float alpha)
+        VisualElement Mark(string name, Rect r, DeviceProfile p)
         {
             var mark = Layer(name);
             var style = mark.style;
@@ -56,14 +56,17 @@ namespace Dartou.DeviceSimulator
             style.top = Length.Percent(100 * (1 - r.yMax / p.height));
             style.width = Length.Percent(100 * r.width / p.width);
             style.height = Length.Percent(100 * r.height / p.height);
+            image.Add(mark);
+            return mark;
+        }
+
+        void Add(string name, Rect r, DeviceProfile p, Color color, float alpha)
+        {
+            var style = Mark(name, r, p).style;
             style.borderLeftColor = style.borderTopColor = style.borderRightColor = style.borderBottomColor = color;
             style.borderLeftWidth = style.borderTopWidth = style.borderRightWidth = style.borderBottomWidth = 1.5f;
             color.a = alpha;
             style.backgroundColor = color;
-            if (name == "menu-button")
-                style.borderTopLeftRadius = style.borderTopRightRadius =
-                    style.borderBottomLeftRadius = style.borderBottomRightRadius = 100;
-            image.Add(mark);
         }
 
         static void PositionLayer(VisualElement layer, Rect r)

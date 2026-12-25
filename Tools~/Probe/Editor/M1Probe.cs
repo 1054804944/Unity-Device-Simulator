@@ -111,6 +111,32 @@ internal static class M1Probe
         Log("JSON roundtrip, .device, duplicate name and four invalid inputs OK");
     }
 
+    static void CheckCapsule(Rect pixels)
+    {
+        var frame = Overlay.Q("render-area").worldBound;
+        var slot = Overlay.Q("menu-button");
+        Require(slot != null && slot.pickingMode == PickingMode.Ignore &&
+            slot.Query().ToList().All(e => e.pickingMode == PickingMode.Ignore), "capsule intercepts input");
+        float sx = frame.width / Reader.screen.x, sy = frame.height / Reader.screen.y;
+        var expected = new Rect(frame.x + pixels.x * sx, frame.yMax - pixels.yMax * sy,
+            pixels.width * sx, pixels.height * sy);
+        var body = slot.Q("capsule-body").worldBound;
+        Require(Vector2.Distance(expected.min, body.min) < 2 && Vector2.Distance(expected.max, body.max) < 2,
+            $"capsule bounds {body}, expected {expected}");
+        var dots = slot.Query("menu-dot").ToList();
+        var ring = slot.Q("close-ring").worldBound;
+        var center = slot.Q("close-dot").worldBound;
+        Require(dots.Count == 3 && ring.width > center.width && center.width > 0 &&
+            Mathf.Abs(ring.width - ring.height) < 1 && Vector2.Distance(ring.center, center.center) < 1 &&
+            Vector2.Distance(slot.Q("capsule-divider").worldBound.center, body.center) < 1, "capsule artwork");
+        bool vertical = pixels.height > pixels.width;
+        Require(vertical ? dots.All(d => d.worldBound.yMin > body.center.y) && ring.yMax < body.center.y :
+            dots.All(d => d.worldBound.xMax < body.center.x) && ring.xMin > body.center.x, "capsule orientation");
+        var hit = slot.panel.Pick(ring.center);
+        Require(hit == null || (hit != slot && !slot.Contains(hit)), "capsule picked");
+        Log($"CAPSULE {pixels} -> {body}, ring={ring}, picking=ignore");
+    }
+
     static IEnumerator ImportCapture()
     {
         // Deliberately supply conflicting runtime ratios and layout values from the old format.
@@ -137,7 +163,8 @@ internal static class M1Probe
         Import("  " + json + "\n");
         yield return .45;
         Check(1125, 2436, new Rect(0,102,1125,2202), new Rect(130,2347,26,52));
-        Require(Picker.value == "自定义/Apple iPhone X" && Overlay.Q("menu-button") != null && Reader.dpi == 458,
+        CheckCapsule(new Rect(843,2196,261,96));
+        Require(Picker.value == "自定义/Apple iPhone X" && Reader.dpi == 458,
             "capture identity, menu and dpi");
         var selected = typeof(Window).GetProperty("Selected", Instance);
         object Field(object obj, string key) => obj.GetType().GetField(key).GetValue(obj);
@@ -201,6 +228,7 @@ internal static class M1Probe
         var safe = clip.Q("safe-area");
         Require(clip.panel != null && frame.worldBound.width > 0 && safe.worldBound.height > 0 &&
                 clip.Query("cutout").ToList().Count == 2, "overlay missing");
+        Require(clip.Q("menu-button") == null, "unexpected capsule without menu data");
         Require(clip.pickingMode == PickingMode.Ignore && clip.Query().ToList().All(e => e.pickingMode == PickingMode.Ignore),
             "overlay picking");
         Require(Math.Abs(safe.worldBound.y - frame.worldBound.y - 108 * frame.worldBound.height / 2400) < 2, "overlay top margin");
@@ -224,7 +252,14 @@ internal static class M1Probe
         Click("next");
         yield return .3;
         Check(1080, 2339, new Rect(0,48,1080,2195));
-        Require(Overlay.Q("menu-button") != null, "capsule guide");
+        CheckCapsule(new Rect(798,2131,255,96));
+        Click("rotate");
+        yield return .3;
+        Check(2339,1080,new Rect(96,0,2195,1080));
+        CheckCapsule(new Rect(112,798,96,255));
+        Click("rotate");
+        yield return .3;
+        CheckCapsule(new Rect(798,2131,255,96));
         Root.Q<Toggle>("guides").value = false;
         Require(Overlay == null && Read<bool>("Ready"), "toggle overlay");
         Root.Q<Toggle>("guides").value = true;
